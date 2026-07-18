@@ -1,26 +1,87 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f4ef;
+  --foreground: #1c1917;
+  --brand: #b45309;
+  --brand-dark: #1a1410;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-cairo), "Segoe UI", Tahoma, Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-cairo), "Segoe UI", Tahoma, Arial, sans-serif;
+  min-height: 100vh;
 }
+
+/* Soft pattern background */
+.page-bg {
+  background-color: #f7f4ef;
+  background-image:
+    radial-gradient(ellipse at top right, rgba(180, 83, 9, 0.06), transparent 50%),
+    radial-gradient(ellipse at bottom left, rgba(120, 53, 15, 0.05), transparent 45%);
+}
+
+/* Tables on mobile */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Print styles for invoices */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .invoice-print,
+  .invoice-print * {
+    visibility: visible;
+  }
+  .invoice-print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    box-shadow: none !important;
+    padding: 12mm !important;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
+  header,
+  nav,
+  footer {
+    display: none !important;
+  }
+}
+
+/* Number inputs RTL-friendly */
+input[type="number"] {
+  direction: ltr;
+  text-align: right;
+}
+
+/* Soft pulse for critical cashflow alerts */
+@keyframes pulse-soft {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.05);
+  }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2.4s ease-in-out infinite;
+}
+

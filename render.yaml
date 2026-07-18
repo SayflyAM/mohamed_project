@@ -1,0 +1,23 @@
+# Render.com Blueprint — Web Service for لمسات معمارية
+# Docs: https://render.com/docs/blueprint-spec
+# Full Arabic guide: DEPLOY.md
+#
+# Deploy: Render Dashboard → New → Blueprint → select this repo
+services:
+  - type: web
+    name: lamsat-mimariya
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /var/data/lamsat.db
+    disk:
+      name: lamsat-data
+      mountPath: /var/data
+      sizeGB: 1

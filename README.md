@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# لمسات معمارية — نظام المخزون والفواتير
 
-## Getting Started
+تطبيق ويب خفيف لإدارة **المخزون**، **المبيعات والفواتير**، و**المصروفات** لشركة مواد البناء والديكور **لمسات معمارية**.
 
-First, run the development server:
+- واجهة عربية كاملة (RTL)
+- حساب ذكي: كمية / متر مربع / متر طولي
+- فواتير PDF عربية (الحروف متصلة)
+- SQLite — سهل النشر على [Render.com](https://render.com)
+
+## التقنيات
+
+| الطبقة | التقنية |
+|--------|---------|
+| Frontend | Next.js (App Router) + Tailwind CSS + React |
+| Backend | Next.js API Routes (Node.js) |
+| Database | SQLite (`better-sqlite3`) |
+| PDF | `html2pdf.js` (HTML عربي → PDF) |
+
+## التشغيل محلياً
 
 ```bash
+cd lamsat-mimariya
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+افتح [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+قاعدة البيانات تُنشأ تلقائياً في `./data/lamsat.db` مع بيانات أولية (خشب، MDF، ميلامين، جبس، بدائل…).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## الميزات
 
-## Learn More
+### 1. المخزون
+- إضافة / تعديل / حذف الأصناف
+- أنواع الحساب:
+  - **بالكمية** — سعر × كمية
+  - **بالمتر المربع** — طول × عرض × سعر المتر
+  - **بالمتر الطولي** — طول × سعر المتر
 
-To learn more about Next.js, take a look at the following resources:
+### 2. المبيعات والفواتير
+- بيانات العميل (الاسم، الموقع، الهاتف)
+- اختيار أصناف من المخزون مع حساب تلقائي
+- خصم + إجمالي
+- تحميل فاتورة PDF احترافية باسم **شركة لمسات معمارية**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 3. المصاريف والإيرادات (التدفق النقدي)
+- ثلاثة أنواع قيود:
+  - **إيراد**
+  - **مصروف شركة**
+  - **مصاريف شخصية**
+- الفواتير تُنشئ **إيراد تلقائي**
+- **تنبيه ذكي:** إذا تجاوزت المصاريف الشخصية **40%** من إجمالي الإيرادات يظهر تحذير بارز في لوحة التحكم
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 4. النشر
+- انظر [DEPLOY.md](./DEPLOY.md) وملف `render.yaml`
 
-## Deploy on Vercel
+## النشر على Render.com
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### الطريقة السريعة (Blueprint)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. ادفع المشروع إلى GitHub
+2. في Render: **New → Blueprint**
+3. اختر المستودع — سيُقرأ `render.yaml`
+4. تأكد من وجود **Persistent Disk** على المسار `/var/data`
+
+### يدوياً
+
+1. **New Web Service** من المستودع
+2. **Build:** `npm install && npm run build`
+3. **Start:** `npm start`
+4. أضف **Disk** (1 GB) على `/var/data`
+5. Environment:
+   - `NODE_ENV=production`
+   - `DATABASE_PATH=/var/data/lamsat.db`
+
+> **مهم:** بدون Persistent Disk تُفقد بيانات SQLite عند كل إعادة نشر.
+
+## تخصيص الشركة
+
+في `src/components/InvoicePDF.tsx`:
+
+```ts
+export const COMPANY = {
+  name: "شركة لمسات معمارية",
+  phone: "09X-XXXXXXX", // ضع رقم الهاتف الحقيقي
+  tagline: "مواد البناء والديكور والتشطيبات",
+};
+```
+
+## هيكل المشروع
+
+```
+src/
+  app/
+    page.tsx              # لوحة التحكم
+    inventory/page.tsx    # المخزون
+    sales/page.tsx        # المبيعات والفواتير
+    expenses/page.tsx     # المصروفات
+    api/                  # REST API
+  components/             # UI + PDF
+  lib/                    # DB, seed, حسابات
+```
+
+## الترخيص
+
+استخدام داخلي لشركة لمسات معمارية.
